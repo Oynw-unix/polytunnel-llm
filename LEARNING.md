@@ -2,3 +2,6 @@
 - Windows firewall drops packets silently when Ollama is stopped (no TCP RST), so fallback hits context deadline instead of connection refused — same behavior as a blackhole DPI.
 - Real TLS probe works: example.com:443 completed handshake (~216ms), example.com:80 gave ERR_TLS_HANDSHAKE (expected, plain HTTP), 192.0.2.1:443 timed out at 2005ms (blackhole simulation).
 - Go 1.26 sends a 1567-byte ClientHello (ML-KEM hybrid by default) vs ~517 bytes for Chrome. That's fingerprintable — future work: TLS ClientHello mimicry (uTLS) to blend in.
+- Added SQLite strategy memory (strategies.db). Fingerprint = hash(gateway + outbound IP). Only LLM decisions with outcome=success are reloaded as prompt context.
+- Fallback decisions are NOT saved — defaults would pollute the learning loop.
+- Outcome heuristic (Phase 0): decision transport matches successful probe → success; missed working probe → failure; nothing worked → network-down (not saved). Replaced by real tunnel result in Phase 1.

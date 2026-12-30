@@ -1,5 +1,7 @@
+# compiled binaries
 polytunnel
-llm-loop
 *.exe
 *.out
 .DS_Store
+strategies.db
+strategies.db-*
