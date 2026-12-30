@@ -1,0 +1,4 @@
+- 60s context timeout made fallback take 61s. Set to 15s: cold qwen3:8b load took ~7.5s, warm ~1s, so 15s allows cold start while still failing fast on dead endpoint.
+- Windows firewall drops packets silently when Ollama is stopped (no TCP RST), so fallback hits context deadline instead of connection refused — same behavior as a blackhole DPI.
+- Real TLS probe works: example.com:443 completed handshake (~216ms), example.com:80 gave ERR_TLS_HANDSHAKE (expected, plain HTTP), 192.0.2.1:443 timed out at 2005ms (blackhole simulation).
+- Go 1.26 sends a 1567-byte ClientHello (ML-KEM hybrid by default) vs ~517 bytes for Chrome. That's fingerprintable — future work: TLS ClientHello mimicry (uTLS) to blend in.
