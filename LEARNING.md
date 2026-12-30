@@ -5,3 +5,5 @@
 - Added SQLite strategy memory (strategies.db). Fingerprint = hash(gateway + outbound IP). Only LLM decisions with outcome=success are reloaded as prompt context.
 - Fallback decisions are NOT saved — defaults would pollute the learning loop.
 - Outcome heuristic (Phase 0): decision transport matches successful probe → success; missed working probe → failure; nothing worked → network-down (not saved). Replaced by real tunnel result in Phase 1.
+- Phase 0.5 test: memory loop works (0 → 1 prior strategies across runs). Reasoning text was identical both runs at temperature 0.2 — can't yet tell if memory changes behavior vs. deterministic baseline. Needs conflict test (bad strategy in DB + contradicting telemetry) or dpi-sim benchmark to prove memory actually influences decisions.
+- Git bug fixed: .gitignore pattern "llm-loop" matched the source directory cmd/llm-loop/, so source files were silently untracked in the first commit. Always verify with git ls-files after adding a pattern that matches a binary name.
