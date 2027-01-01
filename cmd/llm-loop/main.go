@@ -23,8 +23,10 @@ type Telemetry struct {
 	ServerHelloSeen  bool   `json:"server_hello_seen"`
 	ClientHelloBytes int    `json:"client_hello_bytes"`
 	SNIPresent       bool   `json:"sni_present"`
+	HTTPStatus       int    `json:"http_status"`
 	Timeout          bool   `json:"timeout"`
 	ErrorType        string `json:"error_type"`
+	Success          bool   `json:"success"`
 }
 
 type Evasion struct {
@@ -43,8 +45,9 @@ type Decision struct {
 
 const systemPrompt = `You are a network strategy engine for a DPI-evasion tunnel.
 You receive structured telemetry from probe attempts and must choose the next strategy.
-If previously successful strategies on this network are provided, prefer consistency
-with them unless the current telemetry clearly contradicts their assumptions.
+Each probe includes "success": true if that transport's traffic survived DPI (even if HTTP status was not 101).
+If multiple transports have success=true, prefer the one matching previously successful strategies on this network; otherwise prefer the fastest successful one.
+If previously successful strategies on this network are provided, prefer consistency with them unless the current telemetry clearly contradicts their assumptions.
 Respond ONLY with a single JSON object matching this exact schema. No prose. No markdown fences.
 
 {
@@ -197,7 +200,7 @@ func pretty(v any) string {
 func inferOutcome(d Decision, telemetry []Telemetry) string {
 	anySuccess := false
 	for _, t := range telemetry {
-		if t.ErrorType == "NONE" {
+		if t.Success {
 			anySuccess = true
 			break
 		}
@@ -206,7 +209,7 @@ func inferOutcome(d Decision, telemetry []Telemetry) string {
 		return "network-down"
 	}
 	for _, t := range telemetry {
-		if t.Transport == d.VPNTransport && t.ErrorType == "NONE" {
+		if t.Transport == d.VPNTransport && t.Success {
 			return "success"
 		}
 	}
@@ -293,3 +296,4 @@ func main() {
 
 	run(db)
 }
+
